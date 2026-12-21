@@ -39,8 +39,9 @@ public class AuthService {
      */
     public String register(RegisterRequest request) {
 
+        String email = request.getEmail().trim().toLowerCase();
         // Check if email exists
-        if (appUserRepository.findByEmail(request.getEmail()).isPresent()) {
+        if (appUserRepository.findByEmail(email).isPresent()) {
             throw new IllegalStateException("Email already registered");
         }
         // Build new user
@@ -63,7 +64,7 @@ public class AuthService {
         ConfirmationToken confirmationToken = ConfirmationToken.builder()
                 .token(token)
                 .createdAt(LocalDateTime.now())
-                .expiredAt(LocalDateTime.now().plusMinutes(15))
+                .expiresAt(LocalDateTime.now().plusMinutes(15))
                 .appUser(appUser)
                 .build();
 
@@ -76,38 +77,27 @@ public class AuthService {
         // Send Email
         emailSender.send(request.getEmail(), buildEmail(request.getEmail(), link));
 
-        return "User registered. Please chek your email to confirm";
+        return "User registered. Please check your email to confirm";
     }
 
     @Transactional
     public String confirmToken(String token) {
+        ConfirmationTokenService.ConfirmationResult result = confirmationTokenService.setConfirmedAt(token);
 
-        // Find token
-        ConfirmationToken confirmationToken = confirmationTokenService
-                .getToken(token)
-                .orElseThrow(() -> new IllegalStateException("Token not found"));
-
-        // Check confirmed
-        if(confirmationToken.getConfirmedAt() != null) {
-            throw new IllegalStateException("Email already confirmed");
+        if (result.firstTime()) {
+            AppUser user = result.user();
+            user.setEnabled(true);
+            user.setVerified(true);
+            appUserRepository.save(user);
         }
 
-        // Check if token expired
-        if (confirmationToken.getExpiredAt().isBefore(LocalDateTime.now())){
-            throw new IllegalStateException("Token expired");
-        }
-
-        // Token confirmed
-        confirmationTokenService.setConfirmedAt(token);
-        // Enable User
-        appUserService.enableAppUser(confirmationToken.getAppUser().getEmail());
-        return "Confirmed";
-
+        return result.message();
     }
 
     public AuthResponse login(LoginRequest request) {
+        String email = request.getEmail().trim().toLowerCase();
         // Load User
-        AppUser user = appUserRepository.findByEmail(request.getEmail())
+        AppUser user = appUserRepository.findByEmail(email)
                 .orElseThrow(()-> new UsernameNotFoundException("User not found"));
 
         // Check password
@@ -129,7 +119,7 @@ public class AuthService {
     private String buildEmail(String name, String link) {
         return "<p>Hello " + name + ",</p>"
                 + "<p>Thank you for registering. Please click on the below link to activate your account:</p>"
-                + "<a href=\"" + link + "\">Confirm Account</a>"
+                + "<a href=\"" + link + "\" >Confirm Account</a>"
                 + "<p>The link will expire in 15 minutes.</p>"
                 + "<p>See you soon!</p>";
     }
@@ -154,7 +144,7 @@ public class AuthService {
         ConfirmationToken confirmationToken = ConfirmationToken.builder()
                 .token(token)
                 .createdAt(LocalDateTime.now())
-                .expiredAt(LocalDateTime.now().plusMinutes(15))
+                .expiresAt(LocalDateTime.now().plusMinutes(15))
                 .appUser(user)
                 .build();
 
@@ -174,7 +164,7 @@ public class AuthService {
                 .orElseThrow(() -> new IllegalStateException("Invalid or expired token"));
 
         // Check if token not expired
-        if (confirmationToken.getExpiredAt().isBefore(LocalDateTime.now())) {
+        if (confirmationToken.getExpiresAt().isBefore(LocalDateTime.now())) {
             throw new IllegalStateException("Token expired");
         }
 

@@ -26,11 +26,13 @@ public class AppUser implements UserDetails {
     @Column(unique = true, nullable = false)
     private String email;
 
+    @Column(nullable = false)
     private String password;
 
     private String displayName;
 
     @Enumerated(EnumType.STRING)
+    @Column(name = "app_user_role", nullable = false)
     private AppUserRole appUserRole; // using enum
 
     private boolean verified = false;
