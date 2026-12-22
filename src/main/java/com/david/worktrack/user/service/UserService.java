@@ -10,6 +10,7 @@ import com.david.worktrack.common.exception.ResourceNotFoundException;
 import com.david.worktrack.user.repository.AppUserRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -34,7 +35,7 @@ public class UserService {
     // Returns user or throws exception if not found (required use cases like authentication)
     public AppUser getUserByEmailOrThrow(String email) {
         return repository.findByEmail(email)
-                .orElseThrow(() -> new ResourceNotFoundException("User not found: " + email));
+                .orElseThrow(() -> new BadCredentialsException("Invalid credentials"));
     }
 
     public void checkEmailExistsOrThrow(String email) {
@@ -75,7 +76,7 @@ public class UserService {
     public void validatePassword(String rawPassword, String encodedPassword) {
 
         if (!bCryptPasswordEncoder.matches(rawPassword, encodedPassword)) {
-            throw new BusinessException("Invalid credentials");
+            throw new BadCredentialsException("Invalid credentials");
         }
     }
 

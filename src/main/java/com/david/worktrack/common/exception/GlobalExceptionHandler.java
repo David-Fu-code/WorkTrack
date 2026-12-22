@@ -4,6 +4,8 @@ import com.david.worktrack.common.exception.dto.ErrorResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
@@ -19,6 +21,15 @@ public class GlobalExceptionHandler {
                 ex.getMessage(),
                 request.getRequestURI()
         );
+    }
+
+    @ExceptionHandler({BadCredentialsException.class, UsernameNotFoundException.class})
+    public ResponseEntity<ErrorResponse> handleBadCredentials(Exception ex, HttpServletRequest request) {
+       return buildErrorResponse(
+               HttpStatus.UNAUTHORIZED,
+               "Invalid credentials",
+               request.getRequestURI()
+       );
     }
 
     @ExceptionHandler(InvalidTokenException.class)
@@ -65,6 +76,7 @@ public class GlobalExceptionHandler {
                 request.getRequestURI()
         );
     }
+
 
     private ResponseEntity<ErrorResponse> buildErrorResponse(HttpStatus status, String message, String path) {
         ErrorResponse error = new ErrorResponse(

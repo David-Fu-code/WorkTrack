@@ -34,10 +34,13 @@ public class AppUser implements UserDetails {
     @Column(name = "app_user_role", nullable = false)
     private AppUserRole appUserRole; // using enum
 
+    @Builder.Default
     private boolean verified = false;
 
+    @Builder.Default
     private boolean locked = false;
 
+    @Builder.Default
     private boolean enabled = false;
 
     @Override

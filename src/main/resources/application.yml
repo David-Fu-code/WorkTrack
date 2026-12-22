@@ -32,5 +32,5 @@ jwt:
   expiration: 900000 # 15 min in milliseconds
 
 app:
-  frontend.url: http://localhost:3000
+  frontend.url: http://localhost:5173
   backend.url: http://localhost:8080

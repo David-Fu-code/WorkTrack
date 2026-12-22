@@ -17,9 +17,10 @@ public class CustomUserDetailsService implements UserDetailsService {
 
     @Override
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
+        String normalizedEmail = email.trim().toLowerCase();
 
         // Called automatically by Spring Security during authentication (login process)
-        return repository.findByEmail(email)
+        return repository.findByEmail(normalizedEmail)
                 .orElseThrow(() -> new UsernameNotFoundException("User not found: " + email));
 
         // If found, the user is returned as UserDetails for authentication
