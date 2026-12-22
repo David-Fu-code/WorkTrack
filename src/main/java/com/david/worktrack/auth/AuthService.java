@@ -11,10 +11,10 @@ import com.david.worktrack.common.email.EmailService;
 import com.david.worktrack.security.jwt.JwtService;
 import com.david.worktrack.token.confirmation.ConfirmationToken;
 import com.david.worktrack.token.confirmation.ConfirmationTokenService;
-import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
 
@@ -93,6 +93,7 @@ public class AuthService {
     // Security measure to avoid user enumeration (information disclosure)
     // The response is intentionally the same whether the email exists or not,
     // to prevent attackers from discovering valid accounts
+    @Transactional
     public void forgotPassword(String email) {
 
         Optional<AppUser> user = userService.getUserByEmail(email);

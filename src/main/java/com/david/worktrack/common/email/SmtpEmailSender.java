@@ -34,7 +34,7 @@ public class SmtpEmailSender implements EmailSender{
 
        }catch (MessagingException | MailException e) {
             log.error("Failed to send email to {}", to, e);
-           throw new EmailSendingException("unable to send email at this time", e);
+           throw new EmailSendingException("Unable to send email at this time", e);
        }
 
     }
