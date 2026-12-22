@@ -5,21 +5,24 @@ import com.david.worktrack.common.exception.EmailSendingException;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.mail.MailException;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class SmtpEmailSender implements EmailSender{
 
-    private final JavaMailSender emailSender;
+    private final JavaMailSender mailSender;
 
     @Override
     public void send(String to, String subject, String content) {
 
         try {
-           MimeMessage mimeMessage = emailSender.createMimeMessage();
+           MimeMessage mimeMessage = mailSender.createMimeMessage();
            MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, "utf-8");
 
            helper.setTo(to);
@@ -27,10 +30,11 @@ public class SmtpEmailSender implements EmailSender{
            helper.setText(content, true);
            helper.setFrom("example@example.com");
 
-           emailSender.send(mimeMessage);
+           mailSender.send(mimeMessage);
 
-       }catch (MessagingException e) {
-           throw new EmailSendingException("Failed to send email", e);
+       }catch (MessagingException | MailException e) {
+            log.error("Failed to send email to {}", to, e);
+           throw new EmailSendingException("unable to send email at this time", e);
        }
 
     }
